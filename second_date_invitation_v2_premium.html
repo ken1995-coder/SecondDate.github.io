@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Second Date?</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,Segoe UI,sans-serif}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e293b,#334155);color:#fff;overflow:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.08),transparent 30%)}
+.wrap{max-width:1100px;margin:20px auto;padding:20px;display:flex;gap:20px;position:relative;z-index:2}
+.card,.preview{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border-radius:24px;padding:24px}
+.card{flex:2}.preview{flex:1}
+.step{display:none}.active{display:block}
+.progress{height:10px;background:rgba(255,255,255,.15);border-radius:99px}
+.fill{height:100%;width:20%;background:#60a5fa;border-radius:99px;transition:.4s}
+.cat{font-size:90px;text-align:center;animation:bob 3s infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.speech{text-align:center;background:rgba(255,255,255,.12);padding:10px;border-radius:14px;margin:10px auto;width:max-content}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:none;margin:10px 0}
+button{padding:12px 20px;border:none;border-radius:12px;cursor:pointer}
+.primary{background:#3b82f6;color:#fff}
+.secondary{background:#e5e7eb}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.act{padding:14px;border:2px solid rgba(255,255,255,.15);border-radius:12px;text-align:center;cursor:pointer}
+.sel{border-color:#60a5fa;background:rgba(96,165,250,.2)}
+.previewbox{background:rgba(255,255,255,.08);padding:15px;border-radius:16px}
+.confetti{position:fixed;top:-20px;font-size:20px;animation:fall 4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:900px){.wrap{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+<div class="card">
+<div class="progress"><div class="fill" id="fill"></div></div>
+
+<div id="s1" class="step active">
+<div class="cat" id="cat">🐱</div>
+<div class="speech" id="speech">Meow! Pick a date!</div>
+<h1>Will You Go On A Second Date With Me?</h1>
+<p>I had a really good time and would love to see you again.</p>
+<button class="primary" onclick="go(2)">Yes</button>
+<button class="secondary" id="no">No</button>
+</div>
+
+<div id="s2" class="step">
+<h2>📅 Pick Date & Time</h2>
+<input type="date" id="date" oninput="upd()">
+<input type="time" id="time" oninput="upd()">
+<button class="primary" onclick="go(3)">Next</button>
+</div>
+
+<div id="s3" class="step">
+<h2>🎯 Pick Activity</h2>
+<div class="grid" id="grid"></div>
+<br><button class="primary" onclick="go(4)">Next</button>
+</div>
+
+<div id="s4" class="step">
+<h2>💬 Leave a Message</h2>
+<textarea id="msg" rows="5" oninput="upd()" placeholder="Optional..."></textarea>
+<button class="primary" onclick="confirmDate()">Confirm</button>
+</div>
+
+<div id="s5" class="step">
+<div class="cat" id="finalCat">🐱</div>
+<div class="speech" id="finalSpeech">Can't wait!</div>
+<h2>✅ Date Confirmed</h2>
+<div id="summary"></div>
+</div>
+</div>
+
+<div class="preview">
+<h3>Live Preview</h3>
+<div class="previewbox">
+<p>📅 <span id="pd">Not selected</span></p>
+<p>⏰ <span id="pt">Not selected</span></p>
+<p>🎯 <span id="pa">Not selected</span></p>
+<p>💬 <span id="pm">—</span></p>
+</div>
+</div>
+</div>
+
+<script>
+const acts=["☕ Coffee","🍽️ Dinner","🏋️ Gym","🎬 Movie","🥾 Hiking","🎸 Live Band","🐱 Cat Café","🎨 Museum","🛍️ Shopping"];
+let chosen="";
+const grid=document.getElementById('grid');
+acts.forEach(a=>{
+ let d=document.createElement('div');
+ d.className='act'; d.textContent=a;
+ d.onclick=()=>{document.querySelectorAll('.act').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');chosen=a;upd();};
+ grid.appendChild(d);
+});
+function go(n){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById('s'+n).classList.add('active');fill.style.width=(n*20)+'%';}
+function upd(){pd.textContent=date.value||'Not selected';pt.textContent=time.value||'Not selected';pa.textContent=chosen||'Not selected';pm.textContent=msg.value||'—';}
+let h=0;no.onmouseover=()=>{h++; if(h==1) no.textContent='Are you sure?'; else if(h==2) no.textContent='Really?'; else {no.style.position='fixed'; no.style.left=Math.random()*80+'vw'; no.style.top=Math.random()*80+'vh';}};
+function confirmDate(){
+ go(5);
+ let cat='🐱', speech='Can\'t wait!';
+ if(chosen.includes('Gym')){cat='🐱💪';speech='Workout date unlocked!';}
+ if(chosen.includes('Hiking')){cat='🐱⛰️';speech='Adventure mode activated!';}
+ if(chosen.includes('Live Band')){cat='🐱🎵';speech='A night of music sounds perfect!';}
+ finalCat.textContent=cat; finalSpeech.textContent=speech;
+ summary.innerHTML=`<p><b>Date:</b> ${date.value}</p><p><b>Time:</b> ${time.value}</p><p><b>Activity:</b> ${chosen}</p><p><b>Message:</b> ${msg.value||'Looking forward to it!'}</p>`;
+ for(let i=0;i<60;i++){let c=document.createElement('div');c.className='confetti';c.textContent=['🎉','✨','🎊'][Math.floor(Math.random()*3)];c.style.left=Math.random()*100+'vw';document.body.appendChild(c);setTimeout(()=>c.remove(),4000);}
+}
+setInterval(()=>{cat.textContent='😺';setTimeout(()=>cat.textContent='🐱',200)},4000);
+</script>
+</body>
+</html>
